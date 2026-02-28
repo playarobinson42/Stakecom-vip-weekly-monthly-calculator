@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>VIP Grind Tracker</title>
+
+<style>
+
+body{
+    background:#0f172a;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:30px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+}
+
+.card{
+    background:#1e293b;
+    padding:20px;
+    border-radius:14px;
+    margin-top:25px;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:8px;
+    border:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:18px;
+    background:#22c55e;
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+}
+
+.result{
+    margin-top:18px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.timer{
+    color:#38bdf8;
+    margin-top:12px;
+}
+
+.cta{
+    margin-top:50px;
+}
+
+.cta a{
+    display:block;
+    background:#1e293b;
+    border:1px solid #22c55e;
+    padding:22px;
+    border-radius:14px;
+    text-decoration:none;
+    color:white;
+    font-size:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>VIP Grind Tracker</h1>
+
+<!-- WEEKLY CALCULATOR -->
+<div class="card">
+
+<h2>Weekly Bonus Estimator</h2>
+
+<input id="weeklyWager" type="number" placeholder="Weekly Wager ($)">
+<input id="weeklyNet" type="number" placeholder="Weekly Net Profit/Loss (negative = loss)" value="0">
+
+<button onclick="calcWeekly()">Calculate Weekly Estimate</button>
+
+<div id="weeklyResult" class="result"></div>
+<div id="weeklyTimer" class="timer"></div>
+
+</div>
+
+<!-- MONTHLY CALCULATOR -->
+<div class="card">
+
+<h2>Monthly Bonus Estimator</h2>
+
+<input id="monthlyWager" type="number" placeholder="Monthly Wager ($)">
+<input id="monthlyNet" type="number" placeholder="Monthly Net Profit/Loss (negative = loss)" value="0">
+
+<button onclick="calcMonthly()">Calculate Monthly Estimate</button>
+
+<div id="monthlyResult" class="result"></div>
+<div id="monthlyTimer" class="timer"></div>
+
+</div>
+
+<!-- CTA BANNER -->
+<div class="cta">
+
+<a href="https://stake.com/?c=oaMn3XsJ" target="_blank">
+🎰 Start Your VIP Grind<br>
+<span style="font-size:14px;color:#22c55e;">
+Join and track reward potential
+</span>
+</a>
+
+</div>
+
+</div>
+
+<script>
+
+/* BONUS MATH */
+
+function calcWeekly(){
+
+let wager=parseFloat(document.getElementById("weeklyWager").value);
+let net=parseFloat(document.getElementById("weeklyNet").value);
+
+if(!wager){
+alert("Enter weekly wager");
+return;
+}
+
+let bonus=wager*0.0008;
+
+if(net<0){
+bonus+=Math.abs(net)*0.0015;
+}else if(net>0){
+bonus*=0.5;
+}
+
+document.getElementById("weeklyResult").innerHTML=
+"Estimated Weekly Bonus: $" + bonus.toFixed(2);
+}
+
+function calcMonthly(){
+
+let wager=parseFloat(document.getElementById("monthlyWager").value);
+let net=parseFloat(document.getElementById("monthlyNet").value);
+
+if(!wager){
+alert("Enter monthly wager");
+return;
+}
+
+let bonus=wager*0.0016;
+
+if(net<0){
+bonus+=Math.abs(net)*0.002;
+}else if(net>0){
+bonus*=0.5;
+}
+
+document.getElementById("monthlyResult").innerHTML=
+"Estimated Monthly Bonus: $" + bonus.toFixed(2);
+}
+
+/* TIMERS */
+
+/* Weekly → Saturday ~ 8 AM ET */
+function weeklyTimer(){
+
+let now=new Date();
+
+/* Convert to ET roughly (UTC-5 approximation) */
+let utc=now.getTime()+(now.getTimezoneOffset()*60000);
+let et=new Date(utc-(5*3600000));
+
+let day=6; // Saturday (0 Sunday)
+let target=new Date(et);
+
+target.setDate(et.getDate()+(day-et.getDay()+7)%7);
+target.setHours(8,0,0,0);
+
+let diff=target-et;
+
+if(diff<0) diff+=7*24*3600000;
+
+let d=Math.floor(diff/(86400000));
+let h=Math.floor((diff%86400000)/3600000);
+let m=Math.floor((diff%3600000)/60000);
+
+document.getElementById("weeklyTimer").innerHTML=
+"Weekly Bonus Countdown (Saturday ~ 8 AM ET): "+d+"d "+h+"h "+m+"m";
+}
+
+/* Monthly → 15th of month */
+function monthlyTimer(){
+
+let now=new Date();
+
+let utc=now.getTime()+(now.getTimezoneOffset()*60000);
+let et=new Date(utc-(5*3600000));
+
+let target=new Date(et.getFullYear(),et.getMonth(),15,0,0,0);
+
+if(et.getDate()>15){
+target.setMonth(target.getMonth()+1);
+}
+
+let diff=target-et;
+
+let d=Math.floor(diff/86400000);
+let h=Math.floor((diff%86400000)/3600000);
+let m=Math.floor((diff%3600000)/60000);
+
+document.getElementById("monthlyTimer").innerHTML=
+"Monthly Bonus Countdown (15th): "+d+"d "+h+"h "+m+"m";
+}
+
+setInterval(weeklyTimer,60000);
+setInterval(monthlyTimer,60000);
+
+weeklyTimer();
+monthlyTimer();
+
+</script>
+
+</body>
+</html>
